@@ -29,7 +29,8 @@ jobs:
         uses: actions/configure-pages@v6
 
       # The build uses only the Python standard library; the slides are already converted.
-      - run: python3 tools/build.py --site-url "${{ steps.pages.outputs.base_url }}"
+      # Links and share previews use siteUrl from site.json (https://hebrew.elimarudi.com/).
+      - run: python3 tools/build.py
 
       - uses: actions/upload-pages-artifact@v5
         with:

@@ -74,11 +74,15 @@ opens straight to slide 12.
 pip install -r tools/requirements.txt    # PyMuPDF + Pillow, only needed for add_parasha.py
 ```
 
-Publishing uses GitHub Pages through `.github/workflows/deploy.yml`. In the repo on GitHub, go to
-**Settings → Pages → Source** and choose **GitHub Actions**. Every push to `main` publishes the
-site. GitHub Pages on a private repository needs a paid GitHub plan. Otherwise, make the
-repository public, or connect it to Cloudflare Pages or Netlify (build command
-`python3 tools/build.py`, output folder `dist`).
+The site lives at **https://hebrew.elimarudi.com/**. Every push to `main` runs
+`.github/workflows/deploy.yml`, which builds the site and publishes it to GitHub Pages
+(`https://elimarudi.github.io/friday-night-torah/`). The DigitalOcean droplet's nginx
+(`/etc/nginx/sites-available/friday-night-torah.conf`) passes hebrew.elimarudi.com through to
+GitHub Pages, so nothing needs deploying to the server.
+
+To move hosting entirely to GitHub later: in Cloudflare DNS, point `hebrew` to
+`elimarudi.github.io` (CNAME, DNS only), set the custom domain under the repo's
+**Settings → Pages**, and remove the nginx site from the droplet.
 
 Site name, tagline and description live in `site.json`. Set `"israel": true` there to use the
 Israeli reading schedule for dates.
