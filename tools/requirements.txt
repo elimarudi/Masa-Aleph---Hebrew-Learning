@@ -1,0 +1,4 @@
+# Only needed for tools/add_parasha.py (turning PDFs into slides).
+# tools/build.py uses the Python standard library only.
+pymupdf>=1.25
+pillow>=10

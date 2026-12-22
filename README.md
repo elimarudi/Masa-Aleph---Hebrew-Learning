@@ -1,0 +1,98 @@
+# Friday Night Torah
+
+A weekly Parashat Hashavua website for kids. Each week has an illustrated slideshow you can
+present full screen on a laptop or TV, plus a printable storybook for the Shabbat table.
+
+## Adding this week's parasha
+
+You need the two PDFs: the **Projector** slideshow (landscape) and the **Storybook** (portrait).
+
+```bash
+python tools/add_parasha.py "C:/Users/eli/Downloads/parasha/Shemot-Projector.pdf" "C:/Users/eli/Downloads/parasha/Shemot-Storybook.pdf"
+```
+
+Or point it at a folder and it imports every PDF in it:
+
+```bash
+python tools/add_parasha.py C:/Users/eli/Downloads/parasha
+```
+
+The script:
+
+1. Reads the parasha name, story title and verses from the PDFs.
+2. Turns every slide into a sharp, small web image (about 120 KB each) and makes thumbnails.
+3. Shrinks the storybook PDF to about half its size. The text stays crisp for printing.
+4. Looks up the Shabbat date on hebcal.com.
+5. Uses last week's "Next Friday" slide as this week's summary, if there is one.
+6. Rebuilds the site into `dist/`.
+
+Then preview and publish:
+
+```bash
+python tools/build.py --serve     # opens a preview at http://localhost:8000
+git add -A
+git commit -m "Add Parashat Shemot"
+git push                          # the site updates a minute later
+```
+
+### Options
+
+| Option | What it does |
+| --- | --- |
+| `--summary "..."` | One or two sentences shown on the website |
+| `--date 2027-01-02` | Set the Shabbat date yourself |
+| `--title "..."` | Change the story title read from the PDF |
+| `--replace` | Overwrite a parasha that's already on the site (for example, after fixing a typo in the PDF) |
+| `--slug shemot-2027` | Keep a second version of the same parasha next to the first |
+
+To fix a summary or title later without re-importing, edit `parashot/<name>/parasha.json`
+and run `python tools/build.py`.
+
+The newest Shabbat date is featured on the home page as "This Shabbat."
+
+## Presenting
+
+Press **Present full screen**. Then:
+
+| Key | Action |
+| --- | --- |
+| `→` `Space` `PageDown` | Next slide (presentation clickers work too) |
+| `←` `PageUp` | Back |
+| `F` | Full screen on/off |
+| `G` | Grid of all slides |
+| `B` or `.` | Black screen, for pausing to talk |
+| `4` `5` `Enter` | Jump to slide 45 |
+| `Esc` | Leave full screen, then close |
+
+On a tablet or phone, swipe or tap the left and right edges. The site remembers where you
+stopped, and the screen stays awake while presenting. A link like `/vayechi/#slide=12`
+opens straight to slide 12.
+
+## Setup (once)
+
+```bash
+pip install -r tools/requirements.txt    # PyMuPDF + Pillow, only needed for add_parasha.py
+```
+
+Publishing uses GitHub Pages through `.github/workflows/deploy.yml`. In the repo on GitHub, go to
+**Settings → Pages → Source** and choose **GitHub Actions**. Every push to `main` publishes the
+site. GitHub Pages on a private repository needs a paid GitHub plan. Otherwise, make the
+repository public, or connect it to Cloudflare Pages or Netlify (build command
+`python3 tools/build.py`, output folder `dist`).
+
+Site name, tagline and description live in `site.json`. Set `"israel": true` there to use the
+Israeli reading schedule for dates.
+
+## How it's organized
+
+```
+parashot/<name>/        one folder per parasha (slides, thumbnails, storybook, parasha.json)
+assets/                 styles.css, app.js (the presenter), favicon
+tools/add_parasha.py    PDF → slides + metadata
+tools/build.py          builds the static site into dist/ (standard library only)
+tools/torah.py          all 54 parashot with Hebrew names, books and spellings
+site.json               site name and settings
+```
+
+Each week adds about 15–25 MB. GitHub Pages allows about 1 GB, which is roughly a full year
+of parashot.

@@ -1,0 +1,9 @@
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+# Original PDFs are large; only the converted slides are committed.
+uploads/
+*.pdf
+!parashot/*/storybook.pdf
