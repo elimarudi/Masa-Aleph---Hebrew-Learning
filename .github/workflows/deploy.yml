@@ -1,10 +1,14 @@
-# Publishes the site to GitHub Pages every time main changes.
+# Publishes the site to GitHub Pages every time main changes, and once a day.
 # One-time setup: repo Settings → Pages → Source: "GitHub Actions".
 name: Publish site
 
 on:
   push:
     branches: [main]
+  # Rebuild daily so a story uploaded early moves to the front of the home page
+  # the day after the previous Shabbat, without another push.
+  schedule:
+    - cron: "17 6 * * *"
   workflow_dispatch:
 
 permissions:

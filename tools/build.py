@@ -426,13 +426,24 @@ def page_404(site):
 
 # ------------------------------------------------------------------ build
 
-def build(site_url=None, quiet=False):
+def pick_featured(parashot, today):
+    """This week's story: the first one whose Shabbat hasn't passed yet.
+
+    Uploading next week's story early leaves tonight's on the home page. The new one
+    takes over the day after Shabbat, when the scheduled rebuild runs (deploy.yml).
+    """
+    key = lambda p: (p.get("date", ""), p.get("order", 0))  # noqa: E731
+    upcoming = sorted((p for p in parashot if p.get("date", "") >= today.isoformat()), key=key)
+    return upcoming[0] if upcoming else max(parashot, key=key, default=None)
+
+
+def build(site_url=None, quiet=False, today=None):
     site = load_site(site_url)
     site["assetVersion"] = file_hash(*sorted((ROOT / "assets").glob("*.*")))
     parashot = load_parashot()
     ordered = sorted(parashot, key=torah_sort_key)
     by_order = {p.get("order"): p for p in ordered if p.get("order", 999) != 999}
-    featured = max(parashot, key=lambda p: (p.get("date", ""), p.get("order", 0)), default=None)
+    featured = pick_featured(parashot, today or dt.date.today())
 
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -458,6 +469,11 @@ def build(site_url=None, quiet=False):
         size = sum(f.stat().st_size for f in DIST.rglob("*") if f.is_file())
         print(f"\nBuilt {len(parashot)} parashot into dist/ ({size / 1e6:.0f} MB)"
               + (f". This week: {featured['name']}" if featured else ""))
+        later = sorted((p for p in parashot if featured and p.get("date", "") > featured.get("date", "")),
+                       key=lambda p: p["date"])
+        if later:
+            print(f"{later[0]['name']} moves to the front of the home page after Shabbat "
+                  f"({nice_date(featured['date'])}).")
     return site
 
 
@@ -500,8 +516,10 @@ def main():
     ap.add_argument("--site-url", help="Public URL of the site, e.g. https://example.github.io/repo/")
     ap.add_argument("--serve", action="store_true", help="Preview locally after building")
     ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--today", type=dt.date.fromisoformat, metavar="YYYY-MM-DD",
+                    help="Build as if it were this date (to preview which story the home page shows)")
     args = ap.parse_args()
-    build(args.site_url)
+    build(args.site_url, today=args.today)
     if args.serve:
         serve(args.port)
 

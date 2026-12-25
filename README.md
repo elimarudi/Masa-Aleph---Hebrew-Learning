@@ -48,7 +48,10 @@ git push                          # the site updates a minute later
 To fix a summary or title later without re-importing, edit `parashot/<name>/parasha.json`
 and run `python tools/build.py`.
 
-The newest Shabbat date is featured on the home page as "This Shabbat."
+The home page features the story for the coming Shabbat. You can upload next week's story
+early: it appears in the library right away and moves to the front of the home page the
+day after Shabbat (the site rebuilds itself once a day). To check which story the home page
+will show on a given day, run `python tools/build.py --today 2027-01-03 --serve`.
 
 ## Presenting
 
@@ -98,5 +101,5 @@ tools/torah.py          all 54 parashot with Hebrew names, books and spellings
 site.json               site name and settings
 ```
 
-Each week adds about 15–25 MB. GitHub Pages allows about 1 GB, which is roughly a full year
-of parashot.
+Each week adds about 15–30 MB, mostly the storybook PDF. GitHub Pages allows about 1 GB,
+which is roughly 40 weeks of parashot at that rate.
